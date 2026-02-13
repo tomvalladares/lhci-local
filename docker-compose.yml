@@ -1,0 +1,46 @@
+services:
+    server:
+        image: patrickhulce/lhci-server:0.14.0
+        platform: linux/amd64
+        ports:
+            - "${LHCI_SERVER_PORT:-9001}:9001"
+        volumes:
+            - ./data:/data
+        environment:
+            LHCI_STORAGE__STORAGE_METHOD: sql
+            LHCI_STORAGE__SQL_DIALECT: sqlite
+            LHCI_STORAGE__SQL_DATABASE_PATH: /data/lhci.db
+        healthcheck:
+            test: ["CMD", "node", "-e", "require('http').get('http://localhost:9001/healthz', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
+            interval: 5s
+            timeout: 3s
+            retries: 5
+            start_period: 10s
+        restart: unless-stopped
+
+    collector:
+        build:
+            context: ./collector
+        platform: linux/amd64
+        profiles: [audit]
+        cap_add:
+            - SYS_ADMIN
+        shm_size: 2g
+        depends_on:
+            server:
+                condition: service_healthy
+        volumes:
+            - ${AUDIT_DIST_DIR:-/dev/null}:/app/dist:ro
+            - ./config:/app/config:ro
+        environment:
+            AUDIT_SERVER_URL: http://server:9001
+            AUDIT_TOKEN: ${AUDIT_TOKEN:-}
+            AUDIT_PATHS: ${AUDIT_PATHS:-/}
+            AUDIT_RUNS: ${AUDIT_RUNS:-5}
+            AUDIT_TAG: ${AUDIT_TAG:-default}
+            AUDIT_HASH: ${AUDIT_HASH:-}
+            AUDIT_PRESET: ${AUDIT_PRESET:-desktop}
+            AUDIT_TARGET_URL: ${AUDIT_TARGET_URL:-}
+            AUDIT_SPA: ${AUDIT_SPA:-true}
+        extra_hosts:
+            - "host.docker.internal:host-gateway"

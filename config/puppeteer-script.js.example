@@ -1,0 +1,26 @@
+/**
+ * Puppeteer Script Template for Lighthouse CI
+ *
+ * Use this to handle authentication or pre-audit page setup.
+ * Copy to `puppeteer-script.js` (without .example) to activate.
+ *
+ * The collector auto-detects this file at /app/config/puppeteer-script.js
+ *
+ * @param {import('puppeteer').Browser} browser
+ * @param {{url: string}} context
+ */
+async function setup(browser, context) {
+	const page = await browser.newPage();
+
+	// Example: Login before auditing protected routes
+	// await page.goto("https://myapp.com/login");
+	// await page.type("#email", "test@example.com");
+	// await page.type("#password", "password");
+	// await page.click('button[type="submit"]');
+	// await page.waitForNavigation();
+
+	// Close setup page — Lighthouse opens its own
+	await page.close();
+}
+
+module.exports = setup;
