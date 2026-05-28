@@ -1,6 +1,6 @@
 # lhci-local
 
-Herramienta standalone para medir performance con [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci) en Docker. Apuntá al `dist/` de cualquier proyecto y obtené reportes detallados con historial.
+Herramienta standalone para medir performance con [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci) en Docker. Apunta al `dist/` de cualquier proyecto y obtené reportes detallados con historial.
 
 ## Requisitos
 
